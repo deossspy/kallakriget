@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalla Kriget - Flashcards & Plugg (Åk 9)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --usa-blue: #3b82f6;
+            --ussr-red: #ef4444;
+            --accent-green: #10b981;
+            --accent-purple: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin: 20px 0 30px 0;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--usa-blue), var(--ussr-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        /* Faktakort */
+        .section-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border-left: 5px solid #475569;
+        }
+
+        .section-card:nth-child(1) { border-left-color: var(--usa-blue); }
+        .section-card:nth-child(2) { border-left-color: var(--accent-purple); }
+        .section-card:nth-child(3) { border-left-color: var(--ussr-red); }
+
+        h2 {
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            color: #f1f5f9;
+        }
+
+        p {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        /* FLASHCARDS SEKTION */
+        .flashcard-section {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid #334155;
+        }
+
+        .flashcard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+            perspective: 1000px; /* Ger 3D-effekt vid flip */
+        }
+
+        /* Flashcard-struktur */
+        .flashcard {
+            width: 100%;
+            height: 140px;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Framsida */
+        .card-front {
+            background-color: #0f172a;
+            color: #60a5fa;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: 2px solid #334155;
+        }
+
+        /* Baksida */
+        .card-back {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            transform: rotateY(180deg);
+            border: 2px solid var(--accent-green);
+            font-size: 0.85rem;
+            overflow-y: auto;
+        }
+
+        /* Quiz-sektion */
+        .quiz-container {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .quiz-container h2 {
+            text-align: center;
+            color: #60a5fa;
+        }
+
+        .quiz-step {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .quiz-step.active { display: block; }
+
+        .question {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .clue {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-style: italic;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.04);
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: #0f172a;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--usa-blue);
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        button {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            min-height: 24px;
+            text-align: center;
+        }
+
+        .success { color: var(--accent-green); }
+        .error { color: var(--ussr-red); animation: shake 0.3s; }
+
+        /* Sektionen för alla frågor (Skriv så mycket du kan) */
+        .mega-essay-container {
+            background-color: #1e293b;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 30px;
+            border: 2px solid var(--accent-purple);
+        }
+
+        .essay-box {
+            margin-bottom: 20px;
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .essay-box label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+        }
+
+        /* Animationer & Progress */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #334155;
+            border-radius: 3px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 25%;
+            background: linear-gradient(90deg, var(--usa-blue), var(--accent-green));
+            transition: width 0.3s;
+        }
+
+        /* Mobiloptimeringar */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            header h1 { font-size: 1.8rem; }
+            .section-card, .quiz-container, .mega-essay-container { padding: 15px; }
+            .flashcard-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .flashcard { height: 160px; } /* Lite högre på mobil så texten får plats */
+            .card-front { font-size: 0.95rem; }
+            .card-back { font-size: 0.75rem; padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Kalla Kriget</h1>
+        <p>Interaktivt pluggverktyg för provet i Åk 9</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="section-card">
+            <h2>1. Orsaker till kalla kriget</h2>
+            <p>USA och Sovjetunionen hade olika ideologier, politiska system och samhällsekonomi. USA gav Marshallhjälpen till Europa för att stoppa kommunismen. Europa delades av järnridån och länderna skapade militära pakter som Nato och Warszawapakten. Konflikten märktes bland annat i Berlinblockaden.</p>
+        </div>
+
+        <div class="section-card">
+            <h2>2. Händelser under kalla kriget</h2>
+            <p>I Koreakriget stödde USA och Sovjet olika sidor. Under Cubakrisen var världen nära kärnvapenkrig. USA och Sovjet tävlade i kapprustning och rymdkapplöpningen. Det blev en terrorbalans eftersom båda hade kärnvapen. Genom olika fredsprojektet försökte man minska konflikterna. I Afghanistan krigade Sovjet mot grupper som stöddes av USA.</p>
+        </div>
+
+        <div class="section-card">
+            <h2>3. Konsekvenser av kalla kriget</h2>
+            <p>Sovjetunionen och Ryssland splittrades när Sovjetunionen föll 1991. Det blev stor förändring i Östeuropa när several länder blev demokratier. Berlinmuren föll och händelser som Berlinblockaden visade hur delat Europa hade varit.</p>
+        </div>
+
+        <div class="flashcard-section">
+            <h2>Flashcards: Klicka på korten för att vända!</h2>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px;">Perfekt för att lära sig vad alla begrepp betyder.</p>
+            <div class="flashcard-grid">
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Ideologier</div>
+                    <div class="card-face card-back">Idéer om hur ett samhälle ska styras. USA ville ha kapitalism/demokrati, Sovjet ville ha kommunism/diktatur.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Marshallhjälpen</div>
+                    <div class="card-face card-back">Ekonomiskt stöd (pengar/utrustning) som USA gav till Europa för att bygga upp länderna och stoppa kommunismens spridning.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Järnridån</div>
+                    <div class="card-face card-back">Den osynliga och hårdbevakade gräns som delade Europa i en demokratisk västdel och en kommunistisk östdel.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Nato</div>
+                    <div class="card-face card-back">Den militära försvarsallians som startades av USA och dess västliga allierade lnder.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Warszawapakten</div>
+                    <div class="card-face card-back">Sovjetunionens militära pakt med sina lydstater i Östeuropa, skapad som ett svar på Nato.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Berlinblockaden</div>
+                    <div class="card-face card-back">När Sovjet stängde alla vägar till Västberlin 1948. Västmakterna fick flyga in mat och förnödenheter under nästan ett år.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Cubakrisen</div>
+                    <div class="card-face card-back">Kris 1962 när Sovjet placerade kärnvapen på Cuba. USA blockerade ön och världen var extremt nära ett kärnvapenkrig.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Kapprustning</div>
+                    <div class="card-face card-back">När två fientliga länder tävlar om att bygga flest och bäst vapen samt militära resurser.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Terrorbalans</div>
+                    <div class="card-face card-back">Ett tillstånd där båda sidor har så mycket kärnvapen att ingen vågar anfalla, eftersom båda skulle utplånas.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Afghanistan</div>
+                    <div class="card-face card-back">Ett utdraget krig på 1980-talet där Sovjet krigade mot afghanska grupper (mujahedin) som fick dolda vapen och stöd av USA.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">Berlinmuren</div>
+                    <div class="card-face card-back">Muren som byggdes 1961 för att stoppa människor från att fly från det kommunistiska Östberlin till Västberlin.</div>
+                </div>
+
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">1991</div>
+                    <div class="card-face card-back">Året då Sovjetunionen kollapsade och splittrades till Ryssland och flera andra självständiga länder.</div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="quiz-container">
+            <h2>Snabb-testet: Kan du nyckelorden?</h2>
+            <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+            <div class="quiz-step active" id="step1">
+                <div class="question">Fråga 1: Vad hette USA:s ekonomiska stöd till Europa samt pakten de startade?</div>
+                <div class="clue">Svara exakt så här: <b>Marshallhjälpen och Nato</b></div>
+                <input type="text" id="ans1" placeholder="Skriv svaret här...">
+                <button onclick="checkAnswer(1)">Verifiera svar</button>
+                <div class="feedback" id="fb1"></div>
+            </div>
+
+            <div class="quiz-step" id="step2">
+                <div class="question">Fråga 2: Vad kallas det när två sidor skaffar så mycket kärnvapen att ingen vågar anfalla den andre?</div>
+                <div class="clue">Ledtråd: Det kallas en... <b>terrorbalans</b></div>
+                <input type="text" id="ans2" placeholder="Skriv svaret här...">
+                <button onclick="checkAnswer(2)">Verifiera svar</button>
+                <div class="feedback" id="fb2"></div>
+            </div>
+
+            <div class="quiz-step" id="step3">
+                <div class="question">Fråga 3: Vilken berömd mur föll precis innan Sovjetunionens kollaps?</div>
+                <div class="clue">Ledtråd: Muren låg i Tysklands huvudstad. Svara: <b>Berlinmuren</b></div>
+                <input type="text" id="ans3" placeholder="Skriv svaret här...">
+                <button onclick="checkAnswer(3)">Verifiera svar</button>
+                <div class="feedback" id="fb3"></div>
+            </div>
+
+            <div class="quiz-step" id="step4" style="text-align: center;">
+                <h3 style="color: var(--accent-green); margin-bottom: 10px;">Snyggt! Snabbtesterna godkända. 🎉</h3>
+                <p>Scrolla ner och gör slutspurten nedanför!</p>
+            </div>
+        </div>
+
+        <div class="mega-essay-container">
+            <h2>Generalrepetition (Prov-läge)</h2>
+            <p style="color: #94a3b8; margin-bottom: 15px;">Här ser du alla tre provfrågor. Skriv ner allt du kommer ihåg ur minnet för att maxa ditt betyg!</p>
+            
+            <div class="essay-box">
+                <label>Fråga 1: Vilka var orsakerna till kalla kriget?</label>
+                <textarea placeholder="Tips att få med: Ideologier, Marshallhjälpen, Järnridån, Nato & Warszawapakten..."></textarea>
+            </div>
+
+            <div class="essay-box">
+                <label>Fråga 2: Berätta om viktiga händelser under kalla kriget.</label>
+                <textarea placeholder="Tips att få med: Koreakriget, Cubakrisen, Kapprustning, Terrorbalans, Afghanistan..."></textarea>
+            </div>
+
+            <div class="essay-box">
+                <label>Fråga 3: Vilka blev konsekvenserna av kalla kriget?</label>
+                <textarea placeholder="Tips att få med: Sovjets fall 1991, Demokratisering i Östeuropa, Berlinmuren..."></textarea>
+            </div>
+
+            <button onclick="alert('Bra tränat! Ta en skärmdump på dina svar eller visa för din lärare/förälder för att se om du fick med allt!')" style="background: linear-gradient(135deg, var(--accent-purple), #7c3aed);">Spara / Färdig med provet</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Svarsnycklar för det snabba quizzet
+        const answers = {
+            1: ["marshallhjälpen och nato", "marshallhjälpen och näto"],
+            2: ["terrorbalans"],
+            3: ["berlinmuren"]
+        };
+
+        function checkAnswer(step) {
+            const input = document.getElementById(`ans${step}`).value.trim().toLowerCase();
+            const feedback = document.getElementById(`fb${step}`);
+            
+            if (answers[step].some(correct => input.includes(correct)) && input !== "") {
+                feedback.className = "feedback success";
+                feedback.innerText = "Helt rätt! Går vidare... ➔";
+                
+                setTimeout(() => {
+                    nextStep(step);
+                }, 1000);
+            } else {
+                feedback.className = "feedback error";
+                feedback.innerText = "Inte riktigt rätt, kolla ledtråden eller texten längst upp! ❌";
+            }
+        }
+
+        function nextStep(currentStep) {
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            const next = currentStep + 1;
+            document.getElementById(`step${next}`).classList.add('active');
+            
+            const progress = document.getElementById('progress');
+            if (next === 2) progress.style.width = "50%";
+            if (next === 3) progress.style.width = "75%";
+            if (next === 4) progress.style.width = "100%";
+        }
+    </script>
+</body>
+</html>
